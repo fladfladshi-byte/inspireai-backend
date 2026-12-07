@@ -26,8 +26,7 @@ export default function handler(req, res) {
 
   const options = {
     hostname: host,
-    path: "path: "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey),
-      + encodeURIComponent(apiKey),
+    path: "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey),
     method: "POST",
     headers: {
       "Content-Type": "application/json",
