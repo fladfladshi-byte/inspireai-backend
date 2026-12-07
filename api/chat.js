@@ -14,9 +14,11 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: "GEMINI_API_KEY belum terbaca di Vercel" });
     }
 
-    const url = `https://googleapis.com{apiKey}`;
+    const endpoint =
+      "https://googleapis.com" +
+      encodeURIComponent(apiKey);
 
-    const response = await fetch(url, {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -26,7 +28,9 @@ export default async function handler(req, res) {
           {
             parts: [
               {
-                text: `Kamu adalah InspireAI, asisten AI cerdas berbahasa Indonesia. Jawab pertanyaan berikut secara ramah dan jelas:\n\n${message}`
+                text:
+                  "Kamu adalah InspireAI, asisten AI cerdas berbahasa Indonesia. Jawab pertanyaan berikut secara ramah dan jelas:\n\n" +
+                  message
               }
             ]
           }
@@ -38,7 +42,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       return res.status(500).json({
-        error: data?.error?.message || `Gemini API Error (${response.status})`
+        error: data?.error?.message || "Gemini API Error (" + response.status + ")"
       });
     }
 
@@ -49,7 +53,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ reply });
   } catch (err) {
     return res.status(500).json({
-      error: `${err.message} (${err.cause?.message || "network error"})`
+      error: err.message + " (" + (err.cause?.message || "network error") + ")"
     });
   }
 }
