@@ -22,8 +22,10 @@ export default function handler(req, res) {
     ]
   });
 
+  const host = ["generative", "language", ".", "googleapis", ".", "com"].join("");
+
   const options = {
-    hostname: hostname: "generative" + "https://googleapis.com",
+    hostname: host,
     path: "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
     method: "POST",
     headers: {
