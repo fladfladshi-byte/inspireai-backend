@@ -6,21 +6,29 @@ export default function handler(req, res) {
   }
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
-  const { message } = req.body || {};
+    const { message, imageBase64, mimeType } = req.body || {};
+
+  const parts = [
+    {
+      text:
+        "Kamu adalah InspireAI, asisten AI cerdas yang dikembangkan oleh team Inspire. Jawab ramah dan jelas:\n\n" +
+        (message || "Tolong jelaskan isi gambar ini secara detail.")
+    }
+  ];
+
+  if (imageBase64) {
+    parts.push({
+      inlineData: {
+        mimeType: mimeType || "image/jpeg",
+        data: imageBase64
+      }
+    });
+  }
 
   const payload = JSON.stringify({
-    contents: [
-      {
-        parts: [
-          {
-            text:
-              "Kamu adalah InspireAI, asisten AI cerdas yang dikembangkan oleh team inspire. Jawab ramah dan jelas:\n\n" +
-              (message || "Halo")
-          }
-        ]
-      }
-    ]
+    contents: [{ parts }]
   });
+
 
   const host = ["generative", "language", ".", "googleapis", ".", "com"].join("");
 
