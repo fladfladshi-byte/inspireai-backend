@@ -14,7 +14,7 @@ export default function handler(req, res) {
         parts: [
           {
             text:
-              "Kamu adalah InspireAI, asisten AI cerdas berbahasa Indonesia. Jawab ramah dan jelas:\n\n" +
+              "Kamu adalah InspireAI, asisten AI cerdas yang dikembangkan oleh team inspire. Jawab ramah dan jelas:\n\n" +
               (message || "Halo")
           }
         ]
