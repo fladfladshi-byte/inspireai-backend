@@ -1,28 +1,58 @@
-export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+import https from "node:https";
+
+export default function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   const { message } = req.body || {};
 
-  const host = "https://" + "https://googleapis.com";
-  const path = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
-  const endpoint = host + path + encodeURIComponent(apiKey);
+  const payload = JSON.stringify({
+    contents: [
+      {
+        parts: [
+          {
+            text:
+              "Kamu adalah InspireAI, asisten AI cerdas berbahasa Indonesia. Jawab ramah dan jelas:\n\n" +
+              (message || "Halo")
+          }
+        ]
+      }
+    ]
+  });
 
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: "Kamu adalah InspireAI, asisten AI cerdas berbahasa Indonesia. Jawab ramah dan jelas:\n\n" + message }] }]
-      })
+  const options = {
+    hostname: "https://googleapis.com",
+    path: "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey),
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Content-Length": Buffer.byteLength(payload)
+    }
+  };
+
+  const request = https.request(options, (response) => {
+    let raw = "";
+    response.on("data", (chunk) => (raw += chunk));
+    response.on("end", () => {
+      try {
+        const data = JSON.parse(raw);
+        if (response.statusCode !== 200) {
+          return res.status(500).json({ error: data?.error?.message || "Gemini API Error" });
+        }
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada jawaban.";
+        return res.status(200).json({ reply });
+      } catch (e) {
+        return res.status(500).json({ error: "Parse error: " + raw });
+      }
     });
+  });
 
-    const data = await response.json();
-    if (!response.ok) return res.status(500).json({ error: data?.error?.message || "Gemini Error" });
-
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Maaf, tidak ada jawaban.";
-    return res.status(200).json({ reply });
-  } catch (err) {
+  request.on("error", (err) => {
     return res.status(500).json({ error: err.message });
-  }
+  });
+
+  request.write(payload);
+  request.end();
 }
